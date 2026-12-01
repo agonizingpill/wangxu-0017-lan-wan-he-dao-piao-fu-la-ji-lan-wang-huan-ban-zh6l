@@ -17,6 +17,8 @@ class Booking(BaseModel):
 def book(conn, booking, dispatcher):
     estimate = load_review.find(conn, booking.forecast)
     net = net_register.find(conn, estimate["net"], lock=True)
+    if estimate["status"] != load_review.UPDATED:
+        raise DomainError(409, f"Forecast is {estimate['status']}; recompute it before booking")
     if not estimate["service_due"]:
         raise DomainError(409, "Estimated capture does not justify replacing this net")
     start = estimate["through_on"]
